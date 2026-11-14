@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DahroDoor Control</title>
+    <style>
+        :root {
+            --bg-page: #0b0e14;
+            --bg-card: #131822;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+
+            --green-main: #2e7d32;
+            --green-glow: rgba(46, 125, 50, 0.35);
+            --focus-main: #f57f17;
+            --focus-glow: rgba(245, 127, 23, 0.35);
+            --red-main: #c62828;
+            --red-glow: rgba(198, 40, 40, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            background-image: radial-gradient(circle at 50% 0%, #1a2234 0%, #0b0e14 70%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .panel {
+            width: 100%;
+            max-width: 420px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .sync-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 5px 10px;
+            border-radius: 999px;
+        }
+
+        .sync-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+        }
+
+        .sync-dot.offline {
+            background: #ef4444;
+            box-shadow: 0 0 8px #ef4444;
+        }
+
+        /* Live iPhone Door Screen Preview */
+        .preview-card {
+            border-radius: 16px;
+            padding: 22px 16px;
+            text-align: center;
+            margin-bottom: 24px;
+            transition: background-color 0.35s ease, box-shadow 0.35s ease;
+            background-color: var(--green-main);
+            box-shadow: 0 10px 25px var(--green-glow);
+        }
+
+        .preview-card.green {
+            background-color: var(--green-main);
+            box-shadow: 0 10px 25px var(--green-glow);
+        }
+
+        .preview-card.focus {
+            background-color: var(--focus-main);
+            box-shadow: 0 10px 25px var(--focus-glow);
+        }
+
+        .preview-card.red {
+            background-color: var(--red-main);
+            box-shadow: 0 10px 25px var(--red-glow);
+        }
+
+        .preview-eyebrow {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            opacity: 0.8;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .preview-title {
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .preview-sub {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-top: 4px;
+            font-weight: 500;
+            min-height: 1.1em;
+        }
+
+        /* 3 Status Options */
+        .section-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .status-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .status-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+        }
+
+        .status-btn:hover {
+            background: rgba(255, 255, 255, 0.07);
+            transform: translateY(-1px);
+        }
+
+        .status-btn:active {
+            transform: scale(0.99);
+        }
+
+        .btn-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .icon-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .icon-box svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+        }
+
+        .opt-green .icon-box { background: rgba(46, 125, 50, 0.2); color: #66bb6a; }
+        .opt-focus .icon-box { background: rgba(245, 127, 23, 0.2); color: #ffb74d; }
+        .opt-red .icon-box   { background: rgba(198, 40, 40, 0.2); color: #ef5350; }
+
+        .btn-text-title {
+            font-size: 0.98rem;
+            font-weight: 600;
+            display: block;
+        }
+
+        .btn-text-desc {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            display: block;
+            margin-top: 2px;
+        }
+
+        .active-indicator {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        /* Active Button Highlight States */
+        .status-btn.active.opt-green {
+            border-color: #4caf50;
+            background: rgba(46, 125, 50, 0.14);
+        }
+        .status-btn.active.opt-green .active-indicator {
+            opacity: 1;
+            background: #2e7d32;
+            color: #fff;
+        }
+
+        .status-btn.active.opt-focus {
+            border-color: #ffa726;
+            background: rgba(245, 127, 23, 0.14);
+        }
+        .status-btn.active.opt-focus .active-indicator {
+            opacity: 1;
+            background: #f57f17;
+            color: #fff;
+        }
+
+        .status-btn.active.opt-red {
+            border-color: #ef5350;
+            background: rgba(198, 40, 40, 0.14);
+        }
+        .status-btn.active.opt-red .active-indicator {
+            opacity: 1;
+            background: #c62828;
+            color: #fff;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border-subtle);
+            margin: 20px 0;
+        }
+
+        .test-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .test-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="panel">
+        <div class="header">
+            <h1>DahroDoor</h1>
+            <div class="sync-pill">
+                <span id="sync-dot" class="sync-dot"></span>
+                <span id="sync-text">Live</span>
+            </div>
+        </div>
+
+        <!-- Mirrors what is currently shown on the wall iPhone -->
+        <div id="preview-card" class="preview-card green">
+            <div class="preview-eyebrow">Current Door Display</div>
+            <div id="preview-title" class="preview-title">AVAILABLE</div>
+            <div id="preview-sub" class="preview-sub">Door is open — come on in</div>
+        </div>
+
+        <div class="section-label">Set Availability</div>
+
+        <div class="status-list">
+            <!-- Option 1: Green -->
+            <button id="btn-green" class="status-btn opt-green" onclick="setStatus('green')">
+                <div class="btn-left">
+                    <div class="icon-box">
+                        <!-- Material: check_circle -->
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                    </div>
+                    <div>
+                        <span class="btn-text-title">Available</span>
+                        <span class="btn-text-desc">Green screen • Open for visitors</span>
+                    </div>
+                </div>
+                <span class="active-indicator">Active</span>
+            </button>
+
+            <!-- Option 2: Focus (Yellow) -->
+            <button id="btn-focus" class="status-btn opt-focus" onclick="setStatus('focus')">
+                <div class="btn-left">
+                    <div class="icon-box">
+                        <!-- Material: center_focus_strong -->
+                        <svg viewBox="0 0 24 24"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm-7 7H3v4c0 1.1.9 2 2 2h4v-2H5v-4zM5 5h4V3H5c-1.1 0-2 .9-2 2v4h2V5zm14-2h-4v2h4v4h2V5c0-1.1-.9-2-2-2zm0 16h-4v2h4c1.1 0 2-.9 2-2v-4h-2v4z"/></svg>
+                    </div>
+                    <div>
+                        <span class="btn-text-title">Focus Mode</span>
+                        <span class="btn-text-desc">Yellow screen • Knock if important</span>
+                    </div>
+                </div>
+                <span class="active-indicator">Active</span>
+            </button>
+
+            <!-- Option 3: Red -->
+            <button id="btn-red" class="status-btn opt-red" onclick="setStatus('red')">
+                <div class="btn-left">
+                    <div class="icon-box">
+                        <!-- Material: do_not_disturb_on -->
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11H7v-2h10v2z"/></svg>
+                    </div>
+                    <div>
+                        <span class="btn-text-title">Do Not Disturb</span>
+                        <span class="btn-text-desc">Red screen • In a meeting / busy</span>
+                    </div>
+                </div>
+                <span class="active-indicator">Active</span>
+            </button>
+        </div>
+
+        <div class="divider"></div>
+
+        <button class="test-btn" onclick="testKnock()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+            Test Desktop Knock Alert
+        </button>
+    </div>
+
+    <script>
+        async function setStatus(newStatus) {
+            try {
+                const res = await fetch('/api/status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    updateUI(data.status);
+                    setConnectionState(true);
+                }
+            } catch (err) {
+                console.error('Status update failed:', err);
+                setConnectionState(false);
+            }
+        }
+
+        async function syncStatus() {
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+                updateUI(data.status);
+                setConnectionState(true);
+            } catch (err) {
+                setConnectionState(false);
+            }
+        }
+
+        async function testKnock() {
+            try {
+                await fetch('/api/notify', { method: 'POST' });
+            } catch (err) {
+                console.error('Test notification failed:', err);
+            }
+        }
+
+        function setConnectionState(isOnline) {
+            const dot = document.getElementById('sync-dot');
+            const text = document.getElementById('sync-text');
+            if (isOnline) {
+                dot.classList.remove('offline');
+                text.innerText = 'Live';
+            } else {
+                dot.classList.add('offline');
+                text.innerText = 'Offline';
+            }
+        }
+
+        function updateUI(status) {
+            document.querySelectorAll('.status-btn').forEach(btn => btn.classList.remove('active'));
+            const card = document.getElementById('preview-card');
+            const title = document.getElementById('preview-title');
+            const sub = document.getElementById('preview-sub');
+
+            card.className = 'preview-card';
+
+            if (status === 'red') {
+                document.getElementById('btn-red').classList.add('active');
+                card.classList.add('red');
+                title.innerText = 'DO NOT DISTURB';
+                sub.innerText = 'Tap screen to knock';
+            } else if (status === 'focus') {
+                document.getElementById('btn-focus').classList.add('active');
+                card.classList.add('focus');
+                title.innerText = 'FOCUS MODE';
+                sub.innerText = 'Knock if Important';
+            } else {
+                document.getElementById('btn-green').classList.add('active');
+                card.classList.add('green');
+                title.innerText = 'AVAILABLE';
+                sub.innerText = 'Tap screen to knock';
+            }
+        }
+
+        syncStatus();
+        setInterval(syncStatus, 2500);
+    </script>
+</body>
+</html>
