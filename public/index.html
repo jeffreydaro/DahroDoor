@@ -137,10 +137,10 @@ async function checkStatus() {
                 console.error('Notification error:', err);
             }
 
-            setTimeout(() => { isCooldown = false; }, 3000);
+            setTimeout(() => { isCooldown = false; }, 6000);
         }
 
-        setInterval(checkStatus, 2000);
+        setInterval(checkStatus, 5000);
         checkStatus();
     </script>
 </body>
