@@ -1,8 +1,8 @@
 # Office Door Status & Knock Notifier
 An interactive availability indicator and knock notification system using an old iPhone mounted outside your office and a desktop Node.js backend.
 
-<img width="325" height="325" alt="IMG_6451" src="https://github.com/user-attachments/assets/313269ac-4b3a-47b1-807b-4d7beb817a14" />
-<img width="325" height="325" alt="IMG_6449-EDIT" src="https://github.com/user-attachments/assets/876efffb-f967-449e-833d-458dd89d540d" />
+<img width="350" height="350" alt="IMG_6451" src="https://github.com/user-attachments/assets/313269ac-4b3a-47b1-807b-4d7beb817a14" />
+<img width="350" height="350" alt="IMG_6449-EDIT" src="https://github.com/user-attachments/assets/876efffb-f967-449e-833d-458dd89d540d" />
 <img width="300" height="300" alt="IMG_6448-EDIT" src="https://github.com/user-attachments/assets/4c13f230-08d9-43dd-b0fd-7b2932a11859" />
 <img width="300" height="300" alt="IMG_6447-EDIT" src="https://github.com/user-attachments/assets/33191862-7273-4d60-8e52-828ad6c7240e" />
 
