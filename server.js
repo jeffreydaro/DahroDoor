@@ -1,7 +1,29 @@
 const express = require('express');
 const notifier = require('node-notifier');
 const path = require('path');
+const { execFile } = require('child_process');
 const app = express();
+
+const CHIME_PATH = path.join(__dirname, 'sounds', 'knock-chime.wav');
+
+function playDesktopChime() {
+    if (process.platform !== 'win32') return;
+    const escapedPath = CHIME_PATH.replace(/'/g, "''");
+    execFile(
+        'powershell.exe',
+        [
+            '-NoProfile',
+            '-NonInteractive',
+            '-WindowStyle', 'Hidden',
+            '-Command',
+            `(New-Object System.Media.SoundPlayer '${escapedPath}').PlaySync()`
+        ],
+        { windowsHide: true },
+        (err) => {
+            if (err) console.error('Audio playback error:', err);
+        }
+    );
+}
 
 let currentStatus = 'green'; // Default state
 
@@ -71,16 +93,16 @@ app.post('/api/notify', (req, res) => {
 
     console.log('Valid tap received! Triggering notification...');
 
-    // 1. Play custom sound (if enabled)
-    // sound.play(path.join(__dirname, 'chime.mp3')).catch(err => console.error(err));
+    // 1. Play custom stereo chime on Windows speakers
+    playDesktopChime();
 
-    // 2. Fire Toast Notification
+    // 2. Fire Toast Notification (silent so it doesn't clash with the stereo chime)
     notifier.notify({
         title: 'Dahro Door Alert',
         message: 'Someone is outside your office!',
         appID: 'Dahro Door Alert',
-        icon: path.join(__dirname, 'public', 'door_front_256dp_FFFFFF_FILL0_wght400_GRAD0_opsz48.png'), // <--- ADD THIS LINE
-        sound: true,
+        icon: path.join(__dirname, 'public', 'door_front_256dp_FFFFFF_FILL0_wght400_GRAD0_opsz48.png'),
+        sound: false,
         wait: false
     }, (err) => {
         if (err) console.error('Notification error:', err);
